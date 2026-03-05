@@ -1,79 +1,82 @@
 # usd-core-arm64
 
-`usd-core-arm64` 用于打包 Linux `aarch64` 平台的 OpenUSD Python 绑定 wheel（当前固定 OpenUSD `v26.03`）。
+[中文 README](README.zh-CN.md)
 
-## Third-party 依赖管理
+`usd-core-arm64` packages OpenUSD Python bindings for Linux `aarch64`.
+Current pinned OpenUSD version: `v26.03`.
 
-- OpenUSD 通过 git submodule 管理：`third_party/OpenUSD`
-- `.gitmodules` 设置为 `branch = release`，方便后续按 release 分支升级
-- 日常构建默认使用 superproject 已固定的 submodule commit，保证可复现
+## Third-party dependency management
 
-初始化:
+- OpenUSD is managed as a git submodule: `third_party/OpenUSD`
+- `.gitmodules` is set to `branch = release` for easier future upgrades
+- Daily builds use the superproject-pinned submodule commit for reproducibility
+
+Initialize submodules:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-如需主动跟踪 OpenUSD release 分支最新提交:
+Track the latest `release` branch commit manually:
 
 ```bash
 OPENUSD_TRACK_RELEASE_BRANCH=1 ./scripts/sync_third_party.sh
 ```
 
-## 一键脚本（从编译到发布）
+## One-command pipeline (build to publish)
 
-入口脚本:
+Entry command:
 
 ```bash
 ./scripts/release_pipeline.sh --publish-target none
 ```
 
-可选发布目标:
+Optional publish targets:
 
 ```bash
 ./scripts/release_pipeline.sh --publish-target testpypi
 ./scripts/release_pipeline.sh --publish-target pypi
 ```
 
-发布前需要 token:
+Set token before publishing:
 
 ```bash
 export UV_PUBLISH_TOKEN="pypi-***"
 ```
 
-脚本会执行:
+Pipeline steps:
 
-1. 同步 submodule（`scripts/sync_third_party.sh`）
-2. 编译 OpenUSD（`scripts/build_openusd.sh`）
-3. 刷新 vendored payload（`scripts/vendor_openusd.sh`）
+1. Sync submodule (`scripts/sync_third_party.sh`)
+2. Build OpenUSD (`scripts/build_openusd.sh`)
+3. Refresh vendored payload (`scripts/vendor_openusd.sh`)
 4. `uv build --wheel`
-5. wheel 烟测（`import pxr` + `Usd.GetVersion()`）
-6. 按目标发布到 TestPyPI/PyPI（可选）
+5. Smoke test (`import pxr` + `Usd.GetVersion()`)
+6. Publish to TestPyPI/PyPI (optional)
 
-## 构建环境预检查
+## Build environment precheck
 
 ```bash
 ./scripts/install_build_deps.sh
 ```
 
-该脚本只做工具检查（`git/cmake/uv/c++/python`），不会调用任何系统包管理器。
+This script only checks required tools (`git/cmake/uv/c++/python`) and does **not** call any system package manager.
 
 ## GitHub Actions
 
-工作流: `.github/workflows/release.yml`
+Workflow: `.github/workflows/release.yml`
 
-触发方式:
+Triggers:
 
-- `push` tag `v*` 时自动构建并发布到 PyPI（需要 `PYPI_API_TOKEN`）
-- `workflow_dispatch` 手动选择 `none/testpypi/pypi`
-- 运行器使用 self-hosted SLES ARM64 标签：`self-hosted, linux, arm64, suse-enterprise`
+- Push tag `v*` to auto build and publish to PyPI (requires `PYPI_API_TOKEN`)
+- `workflow_dispatch` with `none/testpypi/pypi`
+- Runner labels: `self-hosted, linux, arm64, suse-enterprise`
 
-需要配置的 Secrets:
+Required secrets:
 
 - `PYPI_API_TOKEN`
 - `TEST_PYPI_API_TOKEN`
 
-如果需要自定义 wheel 平台 tag，可设置环境变量:
+Optional platform tag override:
 
 ```bash
 export USD_CORE_WHEEL_PLATFORM_TAG="manylinux_2_38_aarch64"
