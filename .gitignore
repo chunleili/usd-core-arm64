@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+.build/
+dist/
+wheels/
+wheelhouse/
+
+# Virtual environments
+.venv/
+.venv-*/
+
+# Local reports
+dependency_audit.txt
+
+# Generated OpenUSD payload (set_usd_env.sh is source-controlled)
+src/usd_core_arm64/openusd/bin/
+src/usd_core_arm64/openusd/include/
+src/usd_core_arm64/openusd/lib/
+src/usd_core_arm64/openusd/lib64/
+src/usd_core_arm64/openusd/share/

@@ -1,0 +1,70 @@
+name: Build And Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_target:
+        description: "Where to publish"
+        required: true
+        type: choice
+        default: none
+        options:
+          - none
+          - testpypi
+          - pypi
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-release:
+    runs-on:
+      - self-hosted
+      - linux
+      - arm64
+      - suse-enterprise
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up uv and Python 3.11
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+
+      - name: Check build environment
+        run: ./scripts/install_build_deps.sh
+
+      - name: Build and optionally publish
+        env:
+          MANUAL_PUBLISH_TARGET: ${{ inputs.publish_target }}
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+          TEST_PYPI_API_TOKEN: ${{ secrets.TEST_PYPI_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          publish_target="none"
+
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            publish_target="pypi"
+            export UV_PUBLISH_TOKEN="${PYPI_API_TOKEN:-}"
+          elif [ "${MANUAL_PUBLISH_TARGET:-none}" = "testpypi" ]; then
+            publish_target="testpypi"
+            export UV_PUBLISH_TOKEN="${TEST_PYPI_API_TOKEN:-}"
+          elif [ "${MANUAL_PUBLISH_TARGET:-none}" = "pypi" ]; then
+            publish_target="pypi"
+            export UV_PUBLISH_TOKEN="${PYPI_API_TOKEN:-}"
+          fi
+
+          ./scripts/release_pipeline.sh --publish-target "${publish_target}"
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: usd-core-arm64-wheel
+          path: dist/*.whl

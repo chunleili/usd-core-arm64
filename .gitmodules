@@ -1,0 +1,4 @@
+[submodule "third_party/OpenUSD"]
+	path = third_party/OpenUSD
+	url = https://github.com/PixarAnimationStudios/OpenUSD.git
+	branch = release

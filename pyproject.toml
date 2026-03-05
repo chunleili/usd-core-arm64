@@ -1,0 +1,39 @@
+[project]
+name = "usd-core-arm64"
+version = "26.3.0"
+description = "Unofficial OpenUSD 26.3 Python bindings for Linux arm64"
+readme = "README.md"
+authors = [
+    { name = "Chunlei Li", email = "li_cl@foxmail.com" },
+]
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.12"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: C++",
+    "Operating System :: POSIX :: Linux",
+]
+
+[build-system]
+requires = ["setuptools>=80", "wheel>=0.45"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+usd_core_arm64 = [
+    "openusd/bin/*",
+    "openusd/lib/python/**/*",
+    "openusd/lib/usd/**/*",
+    "openusd/lib/*.so*",
+    "openusd/lib64/*.so*",
+    "openusd/share/**/*",
+    "openusd/set_usd_env.sh",
+]
